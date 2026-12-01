@@ -21,7 +21,7 @@ jobs:
       SNAPSHOT_UNTIL: 20261115
     steps:
       - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 3.3.0
       - name: Тимчасова база (Postgres 17, як у продакшні)
