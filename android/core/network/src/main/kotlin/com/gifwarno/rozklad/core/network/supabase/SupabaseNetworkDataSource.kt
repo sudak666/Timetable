@@ -404,7 +404,7 @@ internal class SupabaseNetworkDataSource @Inject constructor(private val client:
 
             WriteFailure.AUTH -> {
                 // Офлайн довше за годину → токен доступу протермінований. Оновлюємо й пробуємо знову.
-                runCatching { client.auth.refreshCurrentSession() }
+                val _ = runCatching { client.auth.refreshCurrentSession() } // не вдалося — наступна спроба покаже
                 WriteResult.Retry
             }
         }

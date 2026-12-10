@@ -14,6 +14,9 @@ class HiltConventionPlugin : Plugin<Project> {
             dependencies {
                 "implementation"(libs.lib("hilt-android"))
                 "ksp"(libs.lib("hilt-compiler"))
+                // Hilt читає метадані Kotlin цією бібліотекою; її версія в Hilt відстає від Kotlin
+                // (Hilt 2.61 знає лише метадані до 2.4). Беремо ту, що збігається з нашим Kotlin.
+                "ksp"(libs.lib("kotlin-metadata-jvm"))
             }
             failOnEmptyKspOutput()
             serializeKsp()

@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun playSplashExit(provider: SplashScreenViewProvider) {
         // Без значка (напр., запуск не з лаунчера) iconView може бракувати — тоді лише тане тло.
-        runCatching {
+        val _ = runCatching {
             provider.iconView.animate()
                 .scaleX(SPLASH_EXIT_SCALE)
                 .scaleY(SPLASH_EXIT_SCALE)
