@@ -85,7 +85,7 @@ class WidgetUpdater @Inject constructor(
     fun start() {
         // Прев'ю в каталозі (Android 15+). Система обмежує частоту — результат «rate limited» нешкідливий.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            scope.launch { runCatching { GlanceAppWidgetManager(context).setWidgetPreviews(RozkladWidgetReceiver::class) } }
+            scope.launch { val _ = runCatching { GlanceAppWidgetManager(context).setWidgetPreviews(RozkladWidgetReceiver::class) } }
         }
         scope.launch {
             active.context
