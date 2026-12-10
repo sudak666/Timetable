@@ -1,0 +1,6 @@
+- Для перевірки typecheck, lint і unit-тестів запускай `npm run check`.
+- Для виводу в DOM використовуй `render()` з lit-html, а не `innerHTML`.
+- Модулі `src/lib`, `src/data` і `src/features` не імпортують `views`, `ui`, `api` чи `state`.
+- Після зміни картинки збільшуй `?v=N` в `app/index.html`, `public/manifest.json` і `public/sw.js`.
+- Запускай `supabase/tests/rls.test.sql` лише на тимчасовій базі, після `setup.sql` і знімка схеми.
+- Офлайн-зміни оцінок і домашки став у чергу з клієнтським UUID, щоб повтор був ідемпотентним.
