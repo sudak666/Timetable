@@ -118,6 +118,8 @@ button.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var
 /* Скільки дає оцінка — видно одразу на кнопці (побажання дитини 25.11). */
 .gbtn .gm{display:block;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.1;margin-top:2px}
 .gl{max-height:300px;overflow:auto;margin-top:10px}
+.gl .more{list-style:none;padding:6px 0}
+.gl .more .wide{max-width:none}
 .gi{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:8px;border-radius:10px}
 .gi+.gi{border-top:1px dashed var(--line)}
 .gi .g{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;background:var(--lv,#4b5563)}

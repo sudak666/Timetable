@@ -48,13 +48,13 @@ data class RankRow(val userId: String, val name: String, val avatar: String, val
 data class SubjectAvg(val subject: String, val avg: Double, val count: Int)
 
 internal object GradesStats {
-    const val HISTORY_LIMIT = 60
-
-    /** Свіжі зверху: за датою, потім за часом створення. */
+    /**
+     * Свіжі зверху: за датою, потім за часом створення. Уся історія — без обрізання: показує її порціями
+     * екран (кнопка «Показати ще»). Колись тут було 60 записів, і з грошима за вікторину старі оцінки зникали.
+     */
     fun history(grades: List<GradeItem>, ledger: List<LedgerEntry>, auto: List<AutoReward>, isParent: Boolean): List<HistoryEntry> =
         (grades.map { HistoryEntry.GradeRow(it) } + ledger.map { HistoryEntry.Money(it, isParent) } + auto.map { HistoryEntry.Auto(it) })
             .sortedWith(compareByDescending<HistoryEntry> { it.date }.thenByDescending { it.createdAt })
-            .take(HISTORY_LIMIT)
 
     /** Зароблено дитиною за місяць: підтверджені оцінки + бонуси (зі штрафами) + автонагороди. */
     fun earnedIn(childId: String, data: FamilyData, month: YearMonth, upToDay: Int = 31): Int {
