@@ -146,6 +146,21 @@ test('батьки бачать, як дитина сьогодні відпов
   await expect(quiz.locator('.qa li')).toHaveCount(2);
 });
 
+test('батьки вказують клас дитини для вікторини', async ({ page }) => {
+  await mockFamily(page, 'parent');
+  await page.goto('/');
+  const quiz = page.locator('.quiz');
+  await quiz.getByRole('button', { name: /Вказати клас/ }).click();
+  await page.getByRole('dialog').locator('input').fill('13');
+  await page.getByRole('button', { name: 'Готово' }).click();
+  await expect(page.locator('.toast.err')).toContainText('від 1 до 11');
+  await quiz.getByRole('button', { name: /Вказати клас/ }).click();
+  await page.getByRole('dialog').locator('input').fill('6');
+  const sent = page.waitForRequest('**/rpc/school_set_class');
+  await page.getByRole('button', { name: 'Готово' }).click();
+  expect((await sent).postDataJSON()).toEqual({ p_child: 'k1', p_class: 6 });
+});
+
 test('батьки: дитина ще не грала — пояснення про сповіщення', async ({ page }) => {
   await mockFamily(page, 'parent');
   await page.route('**/rpc/school_quiz_today', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));

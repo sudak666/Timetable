@@ -94,7 +94,7 @@ export async function loadFamily(): Promise<void> {
   if (!fid) return;
   const [f, m, g, l, c, h, t] = await Promise.all([
     sb.from('school_families').select('id,name,invite_code,rates,alert_uid').eq('id', fid).single(),
-    sb.from('school_members').select('user_id,role,name,goal_title,goal_amount,avatar,theme').eq('family_id', fid),
+    sb.from('school_members').select('user_id,role,name,goal_title,goal_amount,avatar,theme,school_class').eq('family_id', fid),
     // Оцінки й журнал — усі, без обрізання: з них рахується баланс «до виплати».
     fetchAll((a, b) => sb.from('school_grades').select('id,child_id,subject,grade,date,status,amount,created_at').eq('family_id', fid).order('date', { ascending: false }).order('id').range(a, b)),
     fetchAll((a, b) => sb.from('school_ledger').select('id,child_id,kind,amount,note,date,created_at,src').eq('family_id', fid).order('date', { ascending: false }).order('id').range(a, b)),
