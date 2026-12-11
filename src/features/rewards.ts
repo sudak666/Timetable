@@ -1,7 +1,11 @@
 /** Чиста доменна логіка нагород — без DOM і мережі, покрита unit-тестами. */
 
 export type Role = 'parent' | 'child';
-export interface Member { user_id: string; role: Role; name: string; goal_title: string; goal_amount: number; avatar: string; theme: string }
+export interface Member {
+  user_id: string; role: Role; name: string; goal_title: string; goal_amount: number; avatar: string; theme: string;
+  /** Клас дитини 1–11 (для вікторини); у старих знімках офлайн-кешу поля немає. */
+  school_class?: number | null;
+}
 export interface Grade { id: string; child_id: string; subject: string; grade: number; date: string; status: 'pending' | 'approved'; amount: number | null; created_at: string }
 /** src: 'star' — зірка за поведінку від батьків, 'quiz' — гроші за вікторину (нараховує сервер). Гроші — як звичайний бонус. */
 export interface Ledger { id: string; child_id: string; kind: 'bonus' | 'payout'; amount: number; note: string; date: string; created_at: string; src?: 'star' | 'quiz' | null }

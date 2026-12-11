@@ -325,6 +325,41 @@ select lives_ok($$ select public.school_quiz_answer(10::smallint, 'Леся Ук
 select is((select count(*)::int from public.school_quiz_answers where user_id = :'c1' and day < (now() at time zone 'Europe/Kyiv')::date), 0,
   'старі записи вікторини стираються');
 
+-- Розвʼязані з першої спроби питання не повторюються і вдруге не оплачуються.
+select is((select array_agg(quiz_id order by quiz_id) from public.school_quiz_solved where user_id = :'c1'),
+  '{1,3,4,5,7,8,10}'::smallint[], 'розвʼязані — лише ті, на які дитина відповіла правильно з першої спроби (2 — ні)');
+:as_c1
+select throws_like($$ select count(*) from public.school_quiz_solved $$, '%permission denied%', 'список розвʼязаних напряму недоступний');
+select is((select count(*)::int from public.school_quiz_round(10) where id in (1, 3, 4, 5, 7, 8, 10)), 0, 'розвʼязані питання в раунд не потрапляють');
+:as_admin
+delete from public.school_quiz_answers where user_id = :'c1'; -- «наступний день»: денний ліміт знову порожній
+:as_c1
+select is(public.school_quiz_answer(1::smallint, '56') - 'left', '{"correct": true, "right": "56", "paid": 0, "first": true, "repeat": true}'::jsonb,
+  'розвʼязане питання вдруге — без грошей');
+select is((public.school_quiz_answer(11::smallint, 'яблуко') ->> 'paid')::int, 20, 'а нове питання того ж дня оплачується');
+select is((public.school_quiz_answer(2::smallint, 'Канберра') ->> 'paid')::int, 20, 'питання з учорашньою помилкою повертається й оплачується');
+
+-- Клас дитини ставлять лише батьки; раунд дає питання її класу.
+select throws_like(format($$ select public.school_set_class(%L, 1::smallint) $$, :'c1'), '%forbidden%', 'дитина сама собі клас не ставить');
+select throws_like(format($$ update public.school_members set school_class = 1 where user_id = %L $$, :'c1'), '%permission denied%',
+  'і напряму не змінить');
+:as_p2
+select throws_like(format($$ select public.school_set_class(%L, 6::smallint) $$, :'c1'), '%forbidden%', 'чужі батьки — ні');
+:as_p1
+select throws_like(format($$ select public.school_set_class(%L, 6::smallint) $$, :'p1'), '%forbidden%', 'клас — лише для дитини');
+select throws_like(format($$ select public.school_set_class(%L, 12::smallint) $$, :'c1'), '%1..11%', 'класу 12 немає');
+select lives_ok(format($$ select public.school_set_class(%L, 5::smallint) $$, :'c1'), 'батьки ставлять дитині клас');
+select is((select school_class::int from public.school_members where user_id = :'c1'), 5, 'клас видно в сімʼї');
+:as_anon
+select throws_like(format($$ select public.school_set_class(%L, 6::smallint) $$, :'c1'), '%permission denied%', 'анонім — ні');
+-- Раунд від імені дитини, але читаємо банк як адмін (дитині правильні відповіді недоступні).
+:as_admin
+select tests.claims(:'c1');
+select is((select count(*)::int from public.school_quiz_round(10) r join public.school_quiz z on z.id = r.id
+           where 5 not between z.min_class and z.max_class), 0, 'пʼятикласнику — лише питання для 5 класу');
+update public.school_members set school_class = 1 where user_id = :'c1';
+select is((select count(*)::int from public.school_quiz_round(3)), 3, 'немає питань для класу — раунд однаково не порожній');
+
 -- ───────────────────────────── челенджі ─────────────────────────────
 
 :as_c1

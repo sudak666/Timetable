@@ -4,11 +4,13 @@ import { QUIZ_PAID_PER_DAY } from '../features/rewards';
 import { emo } from '../lib/emoji';
 import { set, state } from '../state';
 import { boom } from '../ui/confetti';
+import { prompt } from '../ui/dialog';
 import { toast } from '../ui/toast';
 
 /**
  * Вікторина на перерві. Питання й правильні відповіді — лише на сервері (school_quiz_round / school_quiz_answer):
  * відповідь перевіряє сервер і сам нараховує дитині гроші — за першу відповідь на питання, до 3 на день.
+ * Правильно розвʼязані питання більше не випадають; питання — для класу дитини (клас ставлять батьки).
  * Батькам замість гри — сьогоднішні відповіді дитини (school_quiz_today); пограти самим можна кнопкою.
  */
 interface Q { id: number; q: string; opts: string[] }
@@ -113,10 +115,31 @@ export function answersWord(n: number): string {
   return 'відповідей';
 }
 
+/** Клас дитини (1–11) ставлять батьки: вікторина дає питання цього класу. Порожньо — без класу (усі питання). */
+async function editClass(kid: string, cur: number | null): Promise<void> {
+  const v = await prompt('У якому класі дитина? Вікторина даватиме питання для цього класу (1–11)', cur ?? '');
+  if (v === null) return;
+  const n = v.trim() === '' ? null : Number(v);
+  if (n !== null && !(Number.isInteger(n) && n >= 1 && n <= 11)) {
+    toast('Клас — ціле число від 1 до 11', 'err');
+    return;
+  }
+  const { sb, errText, loadFamily } = await import('../api');
+  const { error } = await sb.rpc('school_set_class', { p_child: kid, p_class: n });
+  if (error) {
+    toast(errText(error), 'err');
+    return;
+  }
+  toast(n ? `Готово: питання для ${n} класу` : 'Клас прибрано — питання для всіх класів');
+  await loadFamily().catch(() => undefined);
+}
+
 function parentView(kid: string): TemplateResult {
   if (kidKey !== keyOf(kid)) void loadKidAnswers(kid);
-  const name = state.members.find((m) => m.user_id === kid)?.name || 'Дитина';
-  const play = html`<button type="button" @click=${() => { selfPlay = true; set({}); }}>Пограти самому</button>`;
+  const kidM = state.members.find((m) => m.user_id === kid);
+  const name = kidM?.name || 'Дитина', cls = kidM?.school_class ?? null;
+  const klass = html`<button type="button" @click=${() => void editClass(kid, cls)}>${emo('🎓')} ${cls ? `${cls} клас` : 'Вказати клас'}</button>`;
+  const play = html`<button type="button" @click=${() => { selfPlay = true; set({}); }}>Пограти самому</button>${klass}`;
   const refresh = html`<button type="button" @click=${() => void loadKidAnswers(kid)}>Оновити</button>`;
   if (kidPhase === 'loading' && !kidRows.length) return html`<p class="msg" aria-live="polite">Завантажую відповіді…</p>`;
   if (kidPhase === 'error') {
