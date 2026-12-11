@@ -260,6 +260,25 @@ test('офлайн: оцінка стає в чергу, видна одразу
   expect(await page.evaluate(() => localStorage.getItem('outbox:k1'))).toBeNull();
 });
 
+test('історія оцінок: старі записи не зникають, а відкриваються кнопкою «Показати ще»', async ({ page }) => {
+  await mockFamily(page, 'child');
+  // 70 оцінок за 70 днів; найстаріша — єдина з географії. Раніше історія обрізалась на 60 записах.
+  const day = (i: number) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10);
+  const many = Array.from({ length: 70 }, (_, i) => ({
+    id: `h${i}`, child_id: 'k1', subject: i === 69 ? 'Географія' : 'Математика', grade: 9, date: day(i),
+    status: 'approved', amount: 100, created_at: day(i) + 'T09:00',
+  }));
+  await page.route('**/rest/v1/school_grades*', (r) => (r.request().method() === 'GET'
+    ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(many) }) : r.fallback()));
+  await page.goto('/#grades');
+  const list = page.locator('#gl');
+  await expect(list.locator('.gi').first()).toBeVisible();
+  await expect(list).not.toContainText('Географія');
+  await list.getByRole('button', { name: /Показати ще/ }).click();
+  await expect(list).toContainText('Географія');
+  await expect(list.getByRole('button', { name: /Показати ще/ })).toHaveCount(0);
+});
+
 test('без мережі при старті показує збережені дані', async ({ page }) => {
   await mockFamily(page, 'child');
   await page.goto('/#hw');

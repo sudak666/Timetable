@@ -391,6 +391,10 @@ function parentTools(d: D, part: 'money' | 'settings'): TemplateResult | typeof 
     </form>`;
 }
 
+/** Історія росте роками: показуємо порціями, решта — за кнопкою «Показати ще» (як в Android). */
+const HIST_PAGE = 50;
+let histShown = HIST_PAGE;
+
 function history(d: D): TemplateResult {
   const par = state.role === 'parent';
   type Row = { key: string; date: string; created_at: string; t: TemplateResult };
@@ -407,8 +411,10 @@ function history(d: D): TemplateResult {
         ${par ? html`<button type="button" class="x" aria-label="Видалити" @click=${() => del('school_ledger', x.id)}>✕</button>` : html`<span></span>`}</li>` };
     }),
     ...d.auto.map((x): Row => ({ key: x.id, date: x.date, created_at: x.created_at, t: html`<li class="gi"><span class="g gv">${emo(x.icon)}</span><span>${x.note}<small>${fmtDay(x.date)} · нараховано автоматично</small></span><b class="pos">${uah(x.amount)}</b><span></span></li>` })),
-  ].sort((a, b) => -byTime(a, b)).slice(0, 60);
-  return html`<ul class="gl" id="gl" aria-label="Історія" tabindex="0">${rows.length ? rows.map((r) => r.t) : html`<li class="msg">${emo('Ще немає оцінок — натисни на цифру вище 👆')}</li>`}</ul>
+  ].sort((a, b) => -byTime(a, b));
+  const more = rows.length - histShown;
+  return html`<ul class="gl" id="gl" aria-label="Історія" tabindex="0">${rows.length ? rows.slice(0, histShown).map((r) => r.t) : html`<li class="msg">${emo('Ще немає оцінок — натисни на цифру вище 👆')}</li>`}
+    ${more > 0 ? html`<li class="more"><button type="button" class="wide" @click=${() => { histShown += HIST_PAGE; set({}); }}>Показати ще (${more})</button></li>` : nothing}</ul>
     <p class="rates">Курс: ${Object.entries(state.rates).sort((a, b) => Number(b[0]) - Number(a[0])).map(([g, v]) => `${g} → ${uah(v)}`).join(' · ')}</p>`;
 }
 
