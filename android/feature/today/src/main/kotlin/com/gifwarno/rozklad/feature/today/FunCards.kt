@@ -212,20 +212,32 @@ internal fun QuizCard(
     }
 }
 
-/** Цікавий факт: «Ще факт» гортає по колу. */
+/** Цікавий факт із сервера (без повторів), без мережі — з вбудованого списку. */
 @Composable
-internal fun FactCard(modifier: Modifier = Modifier) {
+internal fun FactSlot(modifier: Modifier = Modifier, viewModel: FactsViewModel = hiltViewModel()) {
+    val fact by viewModel.fact.collectAsStateWithLifecycle()
+    FactCard(fact, viewModel::next, modifier)
+}
+
+/** Лише вбудовані факти — для прев'ю, де немає ViewModel. */
+@Composable
+internal fun LocalFactCard(modifier: Modifier = Modifier) {
     var i by rememberSaveable { mutableIntStateOf(Random.nextInt(FACTS.size)) }
+    FactCard(FACTS[i % FACTS.size], { i++ }, modifier)
+}
+
+@Composable
+internal fun FactCard(fact: String, onNext: () -> Unit, modifier: Modifier = Modifier) {
     FunCard("Цікавий факт", modifier) {
         Text(
-            FACTS[i % FACTS.size],
+            fact,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.semantics {
                 liveRegion =
                     LiveRegionMode.Polite
             },
         )
-        GameButton("Ще факт", { i++ }, color = RozkladTheme.colors.soft, contentColor = MaterialTheme.colorScheme.onSurface, leading = "✨")
+        GameButton("Ще факт", onNext, color = RozkladTheme.colors.soft, contentColor = MaterialTheme.colorScheme.onSurface, leading = "✨")
     }
 }
 

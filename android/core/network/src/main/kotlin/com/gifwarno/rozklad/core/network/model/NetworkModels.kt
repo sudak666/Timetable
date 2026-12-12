@@ -59,6 +59,10 @@ data class NetworkLedger(
 @Serializable
 data class NetworkQuizQuestion(val id: Int, val q: String, val options: List<String>)
 
+/** Факт із RPC school_facts_next. */
+@Serializable
+data class NetworkFact(val id: Int, val fact: String)
+
 /** Відповідь RPC school_quiz_answer. */
 @Serializable
 data class NetworkQuizAnswer(val correct: Boolean, val right: String, val paid: Int = 0, val left: Int = 0)

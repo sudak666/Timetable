@@ -86,6 +86,9 @@ data class Prices(val star: Int = 50, val quiz: Int = 20)
 /** Курс «оцінка → гривні», правила серій і ціни зірки й вікторини. */
 data class RewardSettings(val rates: Map<Int, Int>, val streak: Streak, val prices: Prices = Prices())
 
+/** Цікавий факт із сервера; [id] — щоб сервер запамʼятав, що його вже показано. */
+data class FunFact(val id: Int, val text: String)
+
 /** Питання вікторини з сервера: правильної відповіді клієнт не знає, варіанти вже перемішані. */
 data class QuizQuestion(val id: Int, val question: String, val options: List<String>)
 

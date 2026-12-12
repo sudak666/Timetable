@@ -19,6 +19,7 @@ import com.gifwarno.rozklad.core.domain.Rewards
 import com.gifwarno.rozklad.core.model.AlertLocation
 import com.gifwarno.rozklad.core.model.AlertStatus
 import com.gifwarno.rozklad.core.model.FamilyData
+import com.gifwarno.rozklad.core.model.FunFact
 import com.gifwarno.rozklad.core.model.Grade
 import com.gifwarno.rozklad.core.model.LedgerKind
 import com.gifwarno.rozklad.core.model.LedgerSource
@@ -322,6 +323,10 @@ internal class OfflineFirstFamilyRepository @Inject constructor(
         runNetwork { network.quizToday(childId).map { QuizTodayEntry(it.q, it.answer, it.right, it.correct, it.paid) } }
     }
 
+    override suspend fun factsNext(seen: List<Int>): Result<List<FunFact>> = withContext(io) {
+        runNetwork { network.factsNext(seen, FACTS_BATCH).map { FunFact(it.id, it.fact) } }
+    }
+
     override suspend fun alertLocations(oblastUid: Int?): Result<List<AlertLocation>> = withContext(io) {
         runNetwork { network.alertLocations(oblastUid).map { it.asModel() } }
     }
@@ -365,3 +370,4 @@ private const val GOAL_TITLE_MAX = 80
 
 /** Питань у раунді вікторини — як у вебі. */
 private const val QUIZ_SIZE = 3
+private const val FACTS_BATCH = 10

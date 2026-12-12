@@ -9,6 +9,7 @@ import com.gifwarno.rozklad.core.network.model.NetworkAlertLocation
 import com.gifwarno.rozklad.core.network.model.NetworkAlertState
 import com.gifwarno.rozklad.core.network.model.NetworkAuthState
 import com.gifwarno.rozklad.core.network.model.NetworkChallenge
+import com.gifwarno.rozklad.core.network.model.NetworkFact
 import com.gifwarno.rozklad.core.network.model.NetworkFamily
 import com.gifwarno.rozklad.core.network.model.NetworkGrade
 import com.gifwarno.rozklad.core.network.model.NetworkHomework
@@ -48,8 +49,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -348,6 +351,16 @@ internal class SupabaseNetworkDataSource @Inject constructor(private val client:
 
     override suspend fun quizToday(childId: String): List<NetworkQuizToday> = authed {
         client.postgrest.rpc("school_quiz_today", buildJsonObject { put("p_child", childId) }).decodeList<NetworkQuizToday>()
+    }
+
+    override suspend fun factsNext(seen: List<Int>, n: Int): List<NetworkFact> = authed {
+        client.postgrest.rpc(
+            "school_facts_next",
+            buildJsonObject {
+                put("p_seen", JsonArray(seen.map { JsonPrimitive(it) }))
+                put("n", n)
+            },
+        ).decodeList<NetworkFact>()
     }
 
     private suspend fun alertOf(uid: Int): NetworkAlert? = coroutineScope {

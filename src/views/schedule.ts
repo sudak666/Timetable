@@ -2,7 +2,6 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
 import { ACTIVITIES, BELLS, RANGES, SUBJECTS, WEEK, bellEnd, bellStart, isSubject } from '../data/schedule';
-import { FACTS } from '../data/facts';
 import { afterSchool, clubBag, dueReminder } from '../lib/clubs';
 import { emo, emojiSrc } from '../lib/emoji';
 import { addDays, clockOf, fmtDate, fmtDay, hms, holidayOf, iso, leftText, lessonsOn, mondayOf, nextSchoolDate, statusAt } from '../lib/time';
@@ -11,6 +10,7 @@ import { set, state, store } from '../state';
 import { boom } from '../ui/confetti';
 import { alert, confirm } from '../ui/dialog';
 import { toast } from '../ui/toast';
+import { factText, nextFact } from './facts';
 
 const subjColor = (s: string) => (isSubject(s) ? SUBJECTS[s].color : '#4b5563');
 const subjEmoji = (s: string) => (isSubject(s) ? SUBJECTS[s].emoji : '');
@@ -131,8 +131,8 @@ export function funCards(quiz: TemplateResult): TemplateResult {
   return html`<div class="fun">
     <section class="side quiz" aria-labelledby="qz-h"><h2 class="h4" id="qz-h">Вікторина на перерві</h2>${quiz}</section>
     <section class="side" aria-labelledby="fact-h"><h2 class="h4" id="fact-h">Цікавий факт</h2>
-      <p aria-live="polite">${emo(FACTS[state.factIdx % FACTS.length]!)}</p>
-      <div class="row"><span></span><button type="button" @click=${() => set({ factIdx: state.factIdx + 1 })}>Ще факт</button></div></section>
+      <p aria-live="polite">${emo(factText())}</p>
+      <div class="row"><span></span><button type="button" @click=${() => void nextFact()}>Ще факт</button></div></section>
     <section class="side" aria-labelledby="wk-h"><h2 class="h4" id="wk-h">До вихідних</h2><p>${weekendText()}</p>
       ${state.family ? starsCard() : nothing}</section>
   </div>`;
