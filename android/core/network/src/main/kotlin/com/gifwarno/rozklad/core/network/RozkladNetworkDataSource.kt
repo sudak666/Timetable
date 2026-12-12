@@ -3,6 +3,7 @@ package com.gifwarno.rozklad.core.network
 import com.gifwarno.rozklad.core.network.model.NetworkAlert
 import com.gifwarno.rozklad.core.network.model.NetworkAlertLocation
 import com.gifwarno.rozklad.core.network.model.NetworkAuthState
+import com.gifwarno.rozklad.core.network.model.NetworkFact
 import com.gifwarno.rozklad.core.network.model.NetworkMembership
 import com.gifwarno.rozklad.core.network.model.NetworkQuizAnswer
 import com.gifwarno.rozklad.core.network.model.NetworkQuizQuestion
@@ -93,6 +94,9 @@ interface RozkladNetworkDataSource {
 
     /** Сьогоднішні відповіді дитини — лише для її батьків (RPC school_quiz_today). */
     suspend fun quizToday(childId: String): List<NetworkQuizToday>
+
+    /** Записує [seen] як показані й повертає [n] фактів: спершу небачені (RPC school_facts_next). */
+    suspend fun factsNext(seen: List<Int>, n: Int): List<NetworkFact>
 }
 
 /** Хост адреси повернення після входу через Google: <пакет застосунку>://login-callback. */

@@ -146,6 +146,34 @@ test('батьки бачать, як дитина сьогодні відпов
   await expect(quiz.locator('.qa li')).toHaveCount(2);
 });
 
+test('цікаві факти — із сервера, показані він запамʼятовує', async ({ page }) => {
+  await mockFamily(page, 'child');
+  const asked: number[][] = [];
+  await page.route('**/rpc/school_facts_next', (r) => {
+    const b = r.request().postDataJSON() as { p_seen: number[]; n: number };
+    asked.push(b.p_seen);
+    const all = [{ id: 501, fact: 'Перший факт із сервера 🧪' }, { id: 502, fact: 'Другий факт із сервера 🔭' }];
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(all.filter((f) => !b.p_seen.includes(f.id))) });
+  });
+  await page.goto('/');
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Цікавий факт' }) });
+  await expect(card).toContainText('Перший факт із сервера');
+  await expect.poll(() => asked.some((s) => s.includes(501))).toBe(true); // показаний — передано серверу
+  await card.getByRole('button', { name: 'Ще факт' }).click();
+  await expect(card).toContainText('Другий факт із сервера');
+});
+
+test('цікаві факти: сервер не відповідає — вбудовані', async ({ page }) => {
+  await mockFamily(page, 'child');
+  await page.route('**/rpc/school_facts_next', (r) => r.fulfill({ status: 500, body: '{}' }));
+  await page.goto('/');
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Цікавий факт' }) });
+  const first = await card.locator('p').innerText();
+  expect(first.length).toBeGreaterThan(5);
+  await card.getByRole('button', { name: 'Ще факт' }).click();
+  await expect(card.locator('p')).not.toHaveText(first);
+});
+
 test('батьки вказують клас дитини для вікторини', async ({ page }) => {
   await mockFamily(page, 'parent');
   await page.goto('/');

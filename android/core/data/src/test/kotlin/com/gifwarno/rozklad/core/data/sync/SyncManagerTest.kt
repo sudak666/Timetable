@@ -224,5 +224,7 @@ private class ScriptedNetwork : RozkladNetworkDataSource {
 
     override suspend fun quizToday(childId: String): List<com.gifwarno.rozklad.core.network.model.NetworkQuizToday> = unused()
 
+    override suspend fun factsNext(seen: List<Int>, n: Int): List<com.gifwarno.rozklad.core.network.model.NetworkFact> = unused()
+
     private fun unused(): Nothing = error("Не використовується в тестах черги")
 }

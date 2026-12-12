@@ -3,6 +3,7 @@ package com.gifwarno.rozklad.core.data.repository
 import com.gifwarno.rozklad.core.model.AlertLocation
 import com.gifwarno.rozklad.core.model.AlertStatus
 import com.gifwarno.rozklad.core.model.FamilyData
+import com.gifwarno.rozklad.core.model.FunFact
 import com.gifwarno.rozklad.core.model.Grade
 import com.gifwarno.rozklad.core.model.LedgerKind
 import com.gifwarno.rozklad.core.model.LedgerSource
@@ -111,6 +112,9 @@ interface FamilyRepository {
 
     /** Сьогоднішні відповіді дитини у вікторині — для батьків (потрібна мережа; сервер перевіряє, що це ваша дитина). */
     suspend fun quizToday(childId: String): Result<List<QuizTodayEntry>>
+
+    /** Наступні цікаві факти з сервера (потрібна мережа); [seen] — щойно показані, сервер їх запамʼятає. */
+    suspend fun factsNext(seen: List<Int>): Result<List<FunFact>>
 }
 
 /** Найдовше ім'я чи назва сім'ї — як у вебі (maxlength=40). */

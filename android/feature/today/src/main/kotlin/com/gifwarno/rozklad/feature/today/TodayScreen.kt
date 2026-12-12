@@ -149,6 +149,7 @@ fun TodayRoute(
                     },
                     onTakeStar = viewModel::takeStar,
                     quiz = { onCorrect -> QuizSlot(onCorrect) },
+                    fact = { FactSlot() },
                 )
                 ConfettiBurst(burst, Modifier.matchParentSize())
             }
@@ -174,6 +175,8 @@ internal fun TodayScreen(
     onTakeStar: (String) -> Unit = {},
     /** Вікторина — окремим слотом: їй потрібна мережа й своя ViewModel (у прев'ю її немає). */
     quiz: @Composable (onCorrect: () -> Unit) -> Unit = {},
+    /** Цікавий факт — теж слотом: факти із сервера через свою ViewModel; у прев'ю — вбудовані. */
+    fact: @Composable () -> Unit = { LocalFactCard() },
 ) {
     LazyColumn(
         modifier = modifier,
@@ -210,7 +213,7 @@ internal fun TodayScreen(
                 TitleText("На перерві", GameTitleStyle.copy(fontSize = 20.sp, lineHeight = 26.sp))
             }
             item(key = "quiz") { quiz(onCelebrate) }
-            item(key = "fact") { FactCard() }
+            item(key = "fact") { fact() }
             item(key = "weekend") { WeekendStarsCard(weekend, stars, onGive = onGiveStar, onTake = onTakeStar) }
         }
         if (week != null && week.days.isNotEmpty()) {

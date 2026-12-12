@@ -360,6 +360,26 @@ select is((select count(*)::int from public.school_quiz_round(10) r join public.
 update public.school_members set school_class = 1 where user_id = :'c1';
 select is((select count(*)::int from public.school_quiz_round(3)), 3, 'немає питань для класу — раунд однаково не порожній');
 
+-- ───────────────────────────── цікаві факти ─────────────────────────────
+
+:as_c1
+select throws_like($$ select count(*) from public.school_facts $$, '%permission denied%', 'банк фактів напряму недоступний');
+select throws_like($$ select count(*) from public.school_facts_seen $$, '%permission denied%', 'побачені факти напряму недоступні');
+select is((select count(*)::int from public.school_facts_next('{}', 5)), 5, 'дитина отримує 5 фактів');
+select is((select count(*)::int from public.school_facts_next('{}', 500)), 50, 'не більше 50 за раз');
+select is((select count(*)::int from public.school_facts_next('{1,2,3}', 50) where id in (1, 2, 3)), 0, 'щойно показані не повертаються');
+select is((select count(*)::int from public.school_facts_next('{}', 50) where id in (1, 2, 3)), 0,
+  'побачені йдуть після небачених');
+:as_admin
+select is((select array_agg(fact_id order by fact_id) from public.school_facts_seen where user_id = :'c1'), '{1,2,3}'::smallint[],
+  'показані записано як побачені');
+update public.school_facts_seen set seen_at = now() - interval '1 day' where user_id = :'c1' and fact_id = 2;
+insert into public.school_facts_seen (user_id, fact_id) select :'c1', f.id from public.school_facts f where f.id > 3 on conflict do nothing;
+:as_c1
+select is((select id::int from public.school_facts_next('{}', 1)), 2, 'коли все побачено — найдавніше побачене першим');
+:as_anon
+select throws_like($$ select * from public.school_facts_next('{}', 5) $$, '%permission denied%', 'анонім — ні');
+
 -- ───────────────────────────── челенджі ─────────────────────────────
 
 :as_c1

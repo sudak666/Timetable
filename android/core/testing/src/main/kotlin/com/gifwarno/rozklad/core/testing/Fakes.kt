@@ -299,4 +299,16 @@ class FakeFamilyRepository(initial: FamilyData?) : FamilyRepository {
         quizTodayAsked += childId
         return quizTodayResult
     }
+
+    /** Факти «сервера»: віддає ще не показані з [facts]; [factsSeen] — що клієнт передав як показані. */
+    var facts: List<com.gifwarno.rozklad.core.model.FunFact> = emptyList()
+    var factsFail = false
+    val factsSeen = mutableListOf<List<Int>>()
+
+    override suspend fun factsNext(seen: List<Int>): Result<List<com.gifwarno.rozklad.core.model.FunFact>> {
+        if (factsFail) return Result.failure(IllegalStateException("offline"))
+        factsSeen += seen
+        val all = factsSeen.flatten().toSet()
+        return Result.success(facts.filter { it.id !in all })
+    }
 }

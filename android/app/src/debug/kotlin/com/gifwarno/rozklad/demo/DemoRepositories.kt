@@ -250,6 +250,9 @@ internal class DemoFamilyRepository(initial: FamilyData, private val clock: Cloc
 
     override suspend fun quizToday(childId: String): Result<List<QuizTodayEntry>> = Result.success(demoAnswers.toList())
 
+    /** Демо без сервера — картка показує вбудовані факти. */
+    override suspend fun factsNext(seen: List<Int>): Result<List<com.gifwarno.rozklad.core.model.FunFact>> = Result.success(emptyList())
+
     override suspend fun quizRound(): Result<List<QuizQuestion>> =
         Result.success(demoQuiz.shuffled().take(3).map { (id, q, a) -> QuizQuestion(id, q, a.shuffled()) })
 
