@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { classMap } from 'lit-html/directives/class-map.js';
 import { styleMap } from 'lit-html/directives/style-map.js';
 import { ACTIVITIES, BELLS, RANGES, SUBJECTS, WEEK, bellEnd, bellStart, isSubject } from '../data/schedule';
+import { FACTS } from '../data/facts';
 import { afterSchool, clubBag, dueReminder } from '../lib/clubs';
 import { emo, emojiSrc } from '../lib/emoji';
 import { addDays, clockOf, fmtDate, fmtDay, hms, holidayOf, iso, leftText, lessonsOn, mondayOf, nextSchoolDate, statusAt } from '../lib/time';
@@ -90,7 +91,6 @@ function weekendText(): TemplateResult {
   return left <= 0 ? html`Вихідні вже тут! ${emo('🥳')}` : html`Ще <b>${leftText(Math.floor(left / 1440), Math.floor((left % 1440) / 60))}</b> — і вихідні! ${emo('🏖️')}`;
 }
 
-const FACTS = ['Восьминіг має три серця і блакитну кров 🐙', 'Мед ніколи не псується — його знаходили в єгипетських пірамідах 🍯', 'Равлик може спати до 3 років 🐌', 'У космосі сльози не падають — збираються кулькою біля ока 🚀', 'Банани — це ягоди, а полуниця — ні 🍌', 'Серце кита розміром з автомобіль 🐋', 'Блискавка гарячіша за поверхню Сонця ⚡', 'Мураха може підняти вагу в 10–50 разів більшу за себе 🐜', 'Жирафи сплять лише 30 хвилин на добу 🦒', 'На Венері день довший за рік 🪐', 'Коти сплять близько 16 годин на день 🐱', 'Дельфіни дають одне одному імена 🐬', 'Метелики відчувають смак ногами 🦋', 'В Україні понад 70 000 річок 🌊'];
 
 /** Зірка за поведінку: ставлять лише батьки; це бонус у гаманці (src = 'star'), сервер не дасть дитині поставити собі. */
 async function giveStar(e: MouseEvent): Promise<void> {
