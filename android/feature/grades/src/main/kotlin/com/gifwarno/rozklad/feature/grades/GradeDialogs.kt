@@ -110,7 +110,7 @@ internal fun AddGradeSheet(
                     0L to "Сьогодні",
                     1L to "Вчора",
                     2L to "Позавчора",
-                    OTHER_DAY to if (older) "🗓️ ${today.minusDays(daysAgo).format(SHORT_DATE)}" else "🗓️ Інша",
+                    OTHER_DAY to if (older) "🗓️ ${shortDay(today.minusDays(daysAgo), today)}" else "🗓️ Інша",
                 ),
                 selected = if (older) OTHER_DAY else daysAgo,
                 onSelect = { if (it == OTHER_DAY) picking = true else daysAgo = it },
@@ -173,7 +173,7 @@ internal fun AddGradeSheet(
     }
 }
 
-/** Календар лише з минулими днями (не далі за [MAX_DAYS_BACK]) — оцінки наперед не буває. */
+/** Календар лише з минулими днями (до року назад, [MAX_DAYS_BACK]) — оцінки наперед не буває. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PastDateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
@@ -197,6 +197,9 @@ private fun PastDateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -
     }
 }
 
+/** «15.09»; дата з минулого року — з роком, «15.09.25». */
+private fun shortDay(d: LocalDate, today: LocalDate): String = d.format(if (d.year == today.year) SHORT_DATE else SHORT_DATE_YEAR)
+
 // DatePicker рахує дні в UTC-опівночі.
 private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
@@ -204,8 +207,11 @@ private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(Zone
 
 private const val LAST_QUICK_DAY = 2L
 private const val OTHER_DAY = -1L
-private const val MAX_DAYS_BACK = 60L
+
+// Рік назад — увесь навчальний рік (прохання дитини 15.12: поставити оцінку за 15 вересня).
+private const val MAX_DAYS_BACK = 366L
 private val SHORT_DATE = DateTimeFormatter.ofPattern("dd.MM")
+private val SHORT_DATE_YEAR = DateTimeFormatter.ofPattern("dd.MM.yy")
 private const val SUBJECT_ROWS = 3
 private const val SUBJECT_ROW_DP = 40
 private const val GRADE_COLUMNS = 6
