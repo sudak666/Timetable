@@ -103,16 +103,16 @@ internal fun AddGradeSheet(
                     }
                 }
             }
-            // Четверта кнопка — календар для давніших днів; коли дату вибрано, на кнопці стоїть сама дата.
-            val older = daysAgo > LAST_QUICK_DAY
+            // Четверта кнопка — календар для інших днів (давніших або наперед); коли дату вибрано, на кнопці стоїть сама дата.
+            val other = daysAgo > LAST_QUICK_DAY || daysAgo < 0
             GameSegmented(
                 options = listOf(
                     0L to "Сьогодні",
                     1L to "Вчора",
                     2L to "Позавчора",
-                    OTHER_DAY to if (older) "🗓️ ${shortDay(today.minusDays(daysAgo), today)}" else "🗓️ Інша",
+                    OTHER_DAY to if (other) "🗓️ ${shortDay(today.minusDays(daysAgo), today)}" else "🗓️ Інша",
                 ),
-                selected = if (older) OTHER_DAY else daysAgo,
+                selected = if (other) OTHER_DAY else daysAgo,
                 onSelect = { if (it == OTHER_DAY) picking = true else daysAgo = it },
             )
             Text("Оцінка · ${Timetable.subject(subject).emoji} $subject", style = MaterialTheme.typography.labelLarge, color = c.muted)
@@ -161,30 +161,31 @@ internal fun AddGradeSheet(
     }
     // Після аркуша — щоб календар відкривався поверх нього.
     if (picking) {
-        PastDateDialog(
+        GradeDateDialog(
             initial = today.minusDays(daysAgo),
             today = today,
             onDismiss = { picking = false },
             onPick = {
-                daysAgo = ChronoUnit.DAYS.between(it, today).coerceIn(0L, MAX_DAYS_BACK)
+                daysAgo = ChronoUnit.DAYS.between(it, today).coerceIn(-MAX_DAYS_AHEAD, MAX_DAYS_BACK)
                 picking = false
             },
         )
     }
 }
 
-/** Календар лише з минулими днями (до року назад, [MAX_DAYS_BACK]) — оцінки наперед не буває. */
+/** Календар: до року назад ([MAX_DAYS_BACK]) і трохи наперед ([MAX_DAYS_AHEAD]) — коли йдеш на канікули раніше. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PastDateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+private fun GradeDateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
     val earliest = today.minusDays(MAX_DAYS_BACK)
+    val latest = today.plusDays(MAX_DAYS_AHEAD)
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.toUtcMillis(),
-        yearRange = earliest.year..today.year,
+        yearRange = earliest.year..latest.year,
         selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis.toUtcDate() in earliest..today
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis.toUtcDate() in earliest..latest
 
-            override fun isSelectableYear(year: Int): Boolean = year in earliest.year..today.year
+            override fun isSelectableYear(year: Int): Boolean = year in earliest.year..latest.year
         },
     )
     val picked = state.selectedDateMillis?.toUtcDate()
@@ -197,7 +198,7 @@ private fun PastDateDialog(initial: LocalDate, today: LocalDate, onDismiss: () -
     }
 }
 
-/** «15.09»; дата з минулого року — з роком, «15.09.25». */
+/** «15.09»; дата з іншого року — з роком, «15.09.25». */
 private fun shortDay(d: LocalDate, today: LocalDate): String = d.format(if (d.year == today.year) SHORT_DATE else SHORT_DATE_YEAR)
 
 // DatePicker рахує дні в UTC-опівночі.
@@ -210,6 +211,9 @@ private const val OTHER_DAY = -1L
 
 // Рік назад — увесь навчальний рік (прохання дитини 15.12: поставити оцінку за 15 вересня).
 private const val MAX_DAYS_BACK = 366L
+
+// Два тижні наперед (прохання дитини 16.12: іде на канікули раніше, оцінка за 22 грудня).
+private const val MAX_DAYS_AHEAD = 14L
 private val SHORT_DATE = DateTimeFormatter.ofPattern("dd.MM")
 private val SHORT_DATE_YEAR = DateTimeFormatter.ofPattern("dd.MM.yy")
 private const val SUBJECT_ROWS = 3
