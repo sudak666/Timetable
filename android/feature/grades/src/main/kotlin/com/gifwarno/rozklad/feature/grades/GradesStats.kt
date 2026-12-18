@@ -66,6 +66,13 @@ internal object GradesStats {
         return items.sumOf { (d, v) -> if (YearMonth.from(d) == month && d.dayOfMonth <= upToDay) v else 0 }
     }
 
+    /** Виплати по місяцях, новіші вгорі (як у вебі: payoutsByMonth). */
+    fun payoutsByMonth(ledger: List<LedgerEntry>): List<Pair<YearMonth, Int>> = ledger
+        .filter { it.kind == LedgerKind.PAYOUT }
+        .groupBy { YearMonth.from(it.date) }
+        .map { (m, l) -> m to l.sumOf { it.amount } }
+        .sortedByDescending { it.first }
+
     fun avgIn(approved: List<Grade>, month: YearMonth): Double? =
         approved.filter { Rewards.isScored(it) && YearMonth.from(it.date) == month }.map { it.value }.takeIf { it.isNotEmpty() }?.average()
 

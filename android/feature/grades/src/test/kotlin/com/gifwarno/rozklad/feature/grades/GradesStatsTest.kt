@@ -58,4 +58,22 @@ class GradesStatsTest {
         val h = GradesStats.history(items, data.ledger, emptyList(), isParent = true)
         assertEquals(listOf("ll3", "ll2", "gb", "ll1", "ga", "gc"), h.map { it.key })
     }
+
+    @Test
+    fun `виплати по місяцях — лише виплати, новіші вгорі, підписи місяців`() {
+        val l = listOf(
+            ledger("p1", LedgerKind.PAYOUT, 640, "2026-10-02"),
+            ledger("p2", LedgerKind.PAYOUT, 1000, "2026-12-14"),
+            ledger("p3", LedgerKind.PAYOUT, 400, "2026-10-24"),
+            ledger("b1", LedgerKind.BONUS, 99, "2026-11-05"),
+            ledger("p4", LedgerKind.PAYOUT, 40, "2025-12-30"),
+        )
+        assertEquals(
+            listOf(YearMonth.of(2026, 12) to 1000, YearMonth.of(2026, 10) to 1040, YearMonth.of(2025, 12) to 40),
+            GradesStats.payoutsByMonth(l),
+        )
+        val today = LocalDate.parse("2026-12-18")
+        assertEquals("Грудень", monthLabel(YearMonth.of(2026, 12), today))
+        assertEquals("Грудень 2025", monthLabel(YearMonth.of(2025, 12), today))
+    }
 }

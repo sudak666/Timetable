@@ -5,7 +5,7 @@ import { alertLocations, deleteAccount, enter, errText, loadFamily, mutate, sb, 
 import { DELETE_CONFIRM_WORD, deletionWarnings, isDeleteConfirmed } from '../features/account';
 import { subjEmoji } from '../data/schedule';
 import {
-  AVATARS, MAX_PRICE, PAPERS, QUIZ_PAID_PER_DAY, STARS_PER_DAY, THEMES, XP_PER_LEVEL, paperFor, autoRewards, bestTenRun, byTime, challengeHits, currentRun, PASS, gradeColor, gradeLabel, gradeValue, isScored, rateOf, levelOf, totals, xpOf,
+  AVATARS, MAX_PRICE, PAPERS, QUIZ_PAID_PER_DAY, STARS_PER_DAY, THEMES, XP_PER_LEVEL, paperFor, autoRewards, bestTenRun, byTime, challengeHits, currentRun, PASS, gradeColor, gradeLabel, gradeValue, isScored, rateOf, levelOf, payoutsByMonth, totals, xpOf,
   type Grade, type Homework,
 } from '../features/rewards';
 import { emo } from '../lib/emoji';
@@ -267,7 +267,23 @@ function cards(d: D): TemplateResult {
         <small>${c.subject ? html`${emo(subjEmoji(c.subject))} ${c.subject} · ` : nothing}оцінка ≥ ${c.min_grade} · ${Math.min(h, c.need)}/${c.need} · ${done ? emo('✅ виконано!') : over ? emo('⌛ час вийшов') : 'до ' + fmtDay(c.end_date)}</small>
         <div class="bar"><i style=${styleMap({ width: Math.min(100, (h / c.need) * 100) + '%', background: done ? '#00866b' : 'var(--accent)' })}></i></div></span>
         <span><b class="pos">+${c.reward} ₴</b>${state.role === 'parent' ? html` <button type="button" class="x" aria-label="Видалити челендж" @click=${() => del('school_challenges', c.id, 'Видалити челендж?')}>✕</button>` : nothing}</span></div>`;
-    })}</section>` : nothing}`;
+    })}</section>` : nothing}
+    ${payouts(d)}`;
+}
+
+const MONTHS = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
+/** Скільки вже виплачено: усього й по місяцях. */
+function payouts(d: D): TemplateResult | typeof nothing {
+  const pm = payoutsByMonth(d.L);
+  if (!pm.length) return nothing;
+  const year = iso(state.now).slice(0, 4);
+  const label = (ym: string) => {
+    const n = MONTHS[+ym.slice(5, 7) - 1] ?? ym, cap = n.charAt(0).toUpperCase() + n.slice(1);
+    return ym.startsWith(year) ? cap : `${cap} ${ym.slice(0, 4)}`;
+  };
+  return html`<section class="mini" style="margin-top:10px" aria-labelledby="paid-h"><h3 class="h5" id="paid-h"><span>${emo('💸')} Виплачено</span></h3>
+    <div class="big2">${d.t.paid} ₴</div>
+    ${pm.map(([m, v]) => html`<div class="kv"><span>${label(m)}</span><b>${v} ₴</b></div>`)}</section>`;
 }
 
 function gradeInput(): TemplateResult {

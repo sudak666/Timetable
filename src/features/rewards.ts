@@ -129,6 +129,13 @@ export function totals(approved: Grade[], ledger: Ledger[], auto: AutoReward[], 
   };
 }
 
+/** Виплати по місяцях (новіші вгорі): [['2026-12', 3000], …]. */
+export function payoutsByMonth(ledger: Ledger[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const l of ledger) if (l.kind === 'payout') m.set(l.date.slice(0, 7), (m.get(l.date.slice(0, 7)) ?? 0) + l.amount);
+  return [...m].sort((a, b) => (a[0] < b[0] ? 1 : -1));
+}
+
 export const xpOf = (approved: Grade[]): number => approved.reduce((t, g) => t + g.grade, 0);
 export const levelOf = (xp: number): number => Math.floor(xp / XP_PER_LEVEL) + 1;
 
