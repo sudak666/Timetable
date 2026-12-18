@@ -321,6 +321,10 @@ private fun ReadyContent(
             item(key = "stats-title") { SectionTitle("Статистика") }
             item(key = "stats") { StatsCard(state) }
         }
+        if (state.payouts.isNotEmpty()) {
+            item(key = "paid-title") { SectionTitle("💸 Виплачено") }
+            item(key = "paid") { PayoutsCard(state.totals.paid, state.payouts, state.today) }
+        }
         item(key = "history-title") { SectionTitle("Історія") }
         item(key = "history") { HistoryCard(state.history, actions, onDeleteLedger) }
     }

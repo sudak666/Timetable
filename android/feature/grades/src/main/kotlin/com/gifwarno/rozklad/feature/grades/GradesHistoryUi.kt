@@ -49,6 +49,8 @@ import com.gifwarno.rozklad.core.model.LedgerKind
 import com.gifwarno.rozklad.core.ui.Format
 import com.gifwarno.rozklad.core.ui.gradeColor
 import com.gifwarno.rozklad.core.ui.moneyColor
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlin.math.roundToInt
 
 /** Історія: оцінки, бонуси, штрафи, виплати й автонагороди разом. */
@@ -146,6 +148,33 @@ private fun SimpleRow(
         }
     }
 }
+
+/** Скільки вже виплачено: усього й по місяцях («Грудень», а з минулих років — «Грудень 2025»). */
+@Composable
+internal fun PayoutsCard(total: Int, months: List<Pair<YearMonth, Int>>, today: LocalDate) {
+    GameSurface {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Усього", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(Format.balance(total), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            }
+            HorizontalDivider(color = RozkladTheme.colors.line)
+            months.forEach { (m, v) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(monthLabel(m, today), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(Format.balance(v), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}
+
+private val MONTHS = listOf(
+    "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+    "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень",
+)
+
+internal fun monthLabel(m: YearMonth, today: LocalDate): String = MONTHS[m.monthValue - 1] + if (m.year == today.year) "" else " ${m.year}"
 
 /** Порівняння з минулим місяцем або рейтинг, і середній бал за предметами. */
 @Composable

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RATES, PAPERS, autoRewards, bestTenRun, currentRun, gradeValue, PASS, levelOf, paperFor, parseSettings, starsOn, totals, type Challenge, type Grade, type Ledger } from '../../src/features/rewards';
+import { DEFAULT_RATES, PAPERS, autoRewards, bestTenRun, currentRun, gradeValue, PASS, levelOf, paperFor, parseSettings, payoutsByMonth, starsOn, totals, type Challenge, type Grade, type Ledger } from '../../src/features/rewards';
 
 let n = 0;
 const g = (grade: number, date: string, subject = 'Математика', status: Grade['status'] = 'approved', amount: number | null = null): Grade =>
@@ -74,6 +74,15 @@ describe('челенджі', () => {
   });
   it('не зараховує невиконаний', () => {
     expect(autoRewards([g(12, '2026-09-03')], [c], { len: 99, min: 7, bonus: 0 })).toHaveLength(0);
+  });
+});
+
+describe('payoutsByMonth', () => {
+  it('сумує лише виплати по місяцях, новіші вгорі', () => {
+    const p = (id: string, date: string, amount: number, kind: Ledger['kind'] = 'payout'): Ledger => ({ id, child_id: 'k', kind, amount, note: '', date, created_at: date });
+    expect(payoutsByMonth([p('a', '2026-10-02', 640), p('b', '2026-12-14', 1000), p('c', '2026-10-24', 400), p('d', '2026-12-17', 1000), p('e', '2026-11-05', 99, 'bonus')]))
+      .toEqual([['2026-12', 2000], ['2026-10', 1040]]);
+    expect(payoutsByMonth([])).toEqual([]);
   });
 });
 

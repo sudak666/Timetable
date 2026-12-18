@@ -322,6 +322,19 @@ test('історія оцінок: старі записи не зникають
   await expect(list.getByRole('button', { name: /Показати ще/ })).toHaveCount(0);
 });
 
+test('гроші: скільки вже виплачено — усього й по місяцях', async ({ page }) => {
+  await mockFamily(page, 'parent');
+  const pay = (id: string, date: string, amount: number) => ({ id, child_id: 'k1', kind: 'payout', amount, note: 'Виплачено', date, created_at: date + 'T12:00' });
+  const ledger = [pay('p1', '2026-09-02', 500), pay('p2', '2026-09-20', 250), pay('p3', '2026-08-14', 1000), pay('p4', '2025-12-30', 40),
+    { id: 'b1', child_id: 'k1', kind: 'bonus', amount: 70, note: 'Бонус', date: '2026-09-03', created_at: '2026-09-03T12:00' }];
+  await page.route('**/rest/v1/school_ledger*', (r) => (r.request().method() === 'GET'
+    ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ledger) }) : r.fallback()));
+  await page.goto('/#grades');
+  const card = page.getByRole('region', { name: /Виплачено/ });
+  await expect(card.locator('.big2')).toHaveText('1790 ₴');
+  await expect(card.locator('.kv')).toHaveText([/Вересень\s*750 ₴/, /Серпень\s*1000 ₴/, /Грудень 2025\s*40 ₴/]);
+});
+
 test('без мережі при старті показує збережені дані', async ({ page }) => {
   await mockFamily(page, 'child');
   await page.goto('/#hw');

@@ -19,6 +19,7 @@ import com.gifwarno.rozklad.core.model.Streak
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,6 +78,8 @@ sealed interface GradesUiState {
         val rank: List<RankRow> = emptyList(),
         val subjectAvgs: List<SubjectAvg> = emptyList(),
         val badges: List<Badge> = emptyList(),
+        /** Скільки виплачено по місяцях (новіші вгорі); усього — totals.paid. */
+        val payouts: List<Pair<YearMonth, Int>> = emptyList(),
     ) : GradesUiState
 }
 
@@ -148,6 +151,7 @@ class GradesViewModel @Inject constructor(
             compare = if (ctx.data.children.size > 1) null else GradesStats.compare(child.userId, approved, ctx.data, today),
             rank = if (ctx.data.children.size > 1) GradesStats.rank(ctx.data, today) else emptyList(),
             subjectAvgs = GradesStats.subjectAverages(approved),
+            payouts = GradesStats.payoutsByMonth(ledger),
             badges = Trophies.badges(approved, totals.earned, rates, SchoolCalendar.mondayOf(today)),
         )
     }
